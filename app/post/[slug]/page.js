@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
 import { marked } from 'marked';
 import { db } from '@/lib/db';
+import { samplePosts } from '@/lib/posts';
 export const dynamic = 'force-dynamic';
 export default async function Post({ params }) {
   const { slug } = await params;
-  const { data: p } = await db().from('posts').select('*').eq('slug', slug).eq('status', 'published')
-    .lte('published_at', new Date().toISOString()).maybeSingle();
+  const p = samplePosts.find(s => s.slug === slug) || (await db().from('posts').select('*').eq('slug', slug).eq('status', 'published')
+    .lte('published_at', new Date().toISOString()).maybeSingle()).data;
   if (!p) notFound();
   return <article><a href="/">All stories</a><h1>{p.title}</h1><p>{[p.category, ...(p.tags || [])].join(', ')}</p>
     {p.cover && <img src={p.cover} alt="" />}
